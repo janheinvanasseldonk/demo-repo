@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
 
 function ghApi(args) {
   return execFileSync('gh', ['api', '--hostname', 'github.com', ...args], {
@@ -8,10 +9,11 @@ function ghApi(args) {
   }).trim();
 }
 
-function countPullRequests(login, state) {
+function countPullRequests(login, state, filters) {
+  const query = ['is:pr', 'author:' + login, 'is:' + state, ...filters].join(' ');
   const response = JSON.parse(ghApi([
     'search/issues', '--method', 'GET',
-    '-f', 'q=is:pr author:' + login + ' is:' + state,
+    '-f', 'q=' + query,
     '-F', 'per_page=1',
   ]));
 
@@ -21,14 +23,39 @@ function countPullRequests(login, state) {
   return response.total_count;
 }
 
-try {
-  const login = ghApi(['user', '--jq', '.login']);
-  const open = countPullRequests(login, 'open');
-  const merged = countPullRequests(login, 'merged');
+function main() {
+  const { values } = parseArgs({
+    options: {
+      repo: { type: 'string' },
+      public: { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  });
 
-  console.log(login + ' on GitHub');
+  if (values.help) {
+    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public]');
+    return;
+  }
+  if (values.repo !== undefined && !/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(values.repo)) {
+    throw new Error('Use --repo OWNER/REPO.');
+  }
+
+  const filters = [];
+  if (values.repo) filters.push('repo:' + values.repo);
+  if (values.public) filters.push('is:public');
+
+  const login = ghApi(['user', '--jq', '.login']);
+  const open = countPullRequests(login, 'open', filters);
+  const merged = countPullRequests(login, 'merged', filters);
+
+  const scope = values.repo || 'GitHub';
+  console.log(login + ' on ' + scope + (values.public ? ' (public)' : ''));
   console.log('Open pull requests: ' + open);
   console.log('Merged pull requests: ' + merged);
+}
+
+try {
+  main();
 } catch (error) {
   console.error('pr-activity: ' + (error.stderr?.trim() || error.message));
   process.exitCode = 1;
