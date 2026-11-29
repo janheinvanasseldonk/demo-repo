@@ -28,12 +28,13 @@ function main() {
     options: {
       repo: { type: 'string' },
       public: { type: 'boolean' },
+      json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
 
   if (values.help) {
-    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public]');
+    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public] [--json]');
     return;
   }
   if (values.repo !== undefined && !/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(values.repo)) {
@@ -47,6 +48,17 @@ function main() {
   const login = ghApi(['user', '--jq', '.login']);
   const open = countPullRequests(login, 'open', filters);
   const merged = countPullRequests(login, 'merged', filters);
+
+  if (values.json) {
+    console.log(JSON.stringify({
+      login,
+      repository: values.repo ?? null,
+      visibility: values.public ? 'public' : 'all',
+      open,
+      merged,
+    }));
+    return;
+  }
 
   const scope = values.repo || 'GitHub';
   console.log(login + ' on ' + scope + (values.public ? ' (public)' : ''));
