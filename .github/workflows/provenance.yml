@@ -1,0 +1,33 @@
+name: Build provenance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  attest:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - run: node --test
+      - name: Create distribution archive
+        run: |
+          git archive --format=tar --prefix=pr-activity/ "$GITHUB_SHA" \
+            -- README.md activity.mjs pr-activity.mjs \
+            > pr-activity.tar
+      - name: Sign build provenance
+        uses: actions/attest@v4.2.2
+        with:
+          subject-path: pr-activity.tar
