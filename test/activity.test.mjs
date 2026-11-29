@@ -73,3 +73,21 @@ test('rejects a date that does not exist', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /valid date in YYYY-MM-DD format/);
 });
+
+test('lists matches on request without capping the reported totals', () => {
+  const calls = [];
+  const url = 'https://github.com/octo/demo/pull/7';
+  const api = fakeApi([
+    'octo',
+    '{"total_count":0,"items":[]}',
+    JSON.stringify({ total_count: 23, items: [{ html_url: url }] }),
+  ], calls);
+
+  const activity = loadActivity(api, { includeMatches: true });
+
+  assert.equal(activity.merged, 23);
+  assert.deepEqual(activity.matches, { open: [], merged: [url] });
+  assert.deepEqual(calls[2].slice(5), [
+    '-F', 'per_page=5', '-f', 'sort=updated', '-f', 'order=desc',
+  ]);
+});

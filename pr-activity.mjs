@@ -16,13 +16,14 @@ function main() {
       repo: { type: 'string' },
       public: { type: 'boolean' },
       json: { type: 'boolean' },
+      list: { type: 'boolean' },
       since: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
 
   if (values.help) {
-    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public] [--since YYYY-MM-DD] [--json]');
+    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public] [--since YYYY-MM-DD] [--list] [--json]');
     return;
   }
   if (values.repo !== undefined && !/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(values.repo)) {
@@ -42,6 +43,7 @@ function main() {
     repo: values.repo,
     publicOnly: values.public,
     since: values.since,
+    includeMatches: values.list,
   });
   if (values.json) {
     console.log(JSON.stringify(activity));
@@ -53,7 +55,9 @@ function main() {
   console.log(login + ' on ' + scope + (values.public ? ' (public)' : ''));
   if (activity.since) console.log('Since ' + activity.since + ' (UTC)');
   console.log('Open pull requests: ' + open);
+  for (const url of activity.matches?.open ?? []) console.log('  ' + url);
   console.log('Merged pull requests: ' + merged);
+  for (const url of activity.matches?.merged ?? []) console.log('  ' + url);
 }
 
 try {
