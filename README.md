@@ -20,7 +20,9 @@ node pr-activity.mjs --repo OWNER/REPO
 node pr-activity.mjs --public
 ```
 
-Use `--json` when another script needs to read the result. It prints one object with `login`, `repository`, `visibility`, `open`, and `merged`. The repository is `null` for account-wide counts.
+Use `--since YYYY-MM-DD` to count activity on or after a UTC date. The filter uses the creation date for still-open pull requests and the merge date for merged pull requests.
+
+Use `--json` when another script needs to read the result. It prints one object with `login`, `repository`, `visibility`, `open`, and `merged`. When supplied, the date filter is included as `since`. The repository is `null` for account-wide counts.
 
 ```sh
 node pr-activity.mjs --public --json

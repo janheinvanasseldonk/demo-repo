@@ -16,19 +16,33 @@ function main() {
       repo: { type: 'string' },
       public: { type: 'boolean' },
       json: { type: 'boolean' },
+      since: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
 
   if (values.help) {
-    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public] [--json]');
+    console.log('Usage: node pr-activity.mjs [--repo OWNER/REPO] [--public] [--since YYYY-MM-DD] [--json]');
     return;
   }
   if (values.repo !== undefined && !/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(values.repo)) {
     throw new Error('Use --repo OWNER/REPO.');
   }
 
-  const activity = loadActivity(ghApi, { repo: values.repo, publicOnly: values.public });
+  if (values.since !== undefined) {
+    const parsedDate = new Date(values.since + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(values.since) ||
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== values.since) {
+      throw new Error('Use --since with a valid date in YYYY-MM-DD format.');
+    }
+  }
+
+  const activity = loadActivity(ghApi, {
+    repo: values.repo,
+    publicOnly: values.public,
+    since: values.since,
+  });
   if (values.json) {
     console.log(JSON.stringify(activity));
     return;
@@ -37,6 +51,7 @@ function main() {
   const { login, open, merged } = activity;
   const scope = values.repo || 'GitHub';
   console.log(login + ' on ' + scope + (values.public ? ' (public)' : ''));
+  if (activity.since) console.log('Since ' + activity.since + ' (UTC)');
   console.log('Open pull requests: ' + open);
   console.log('Merged pull requests: ' + merged);
 }

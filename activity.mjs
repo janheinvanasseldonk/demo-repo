@@ -12,8 +12,7 @@ function countPullRequests(api, login, state, filters) {
   return response.total_count;
 }
 
-
-export function loadActivity(api, { repo, publicOnly }) {
+export function loadActivity(api, { repo, publicOnly, since }) {
   const filters = [];
   if (repo) filters.push('repo:' + repo);
   if (publicOnly) filters.push('is:public');
@@ -25,7 +24,8 @@ export function loadActivity(api, { repo, publicOnly }) {
     login,
     repository: repo ?? null,
     visibility: publicOnly ? 'public' : 'all',
-    open: countPullRequests(api, login, 'open', filters),
-    merged: countPullRequests(api, login, 'merged', filters),
+    ...(since ? { since } : {}),
+    open: countPullRequests(api, login, 'open', since ? [...filters, 'created:>=' + since] : filters),
+    merged: countPullRequests(api, login, 'merged', since ? [...filters, 'merged:>=' + since] : filters),
   };
 }
