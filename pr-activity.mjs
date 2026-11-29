@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
+import { loadActivity } from './activity.mjs';
 
 function ghApi(args) {
   return execFileSync('gh', ['api', '--hostname', 'github.com', ...args], {
@@ -7,20 +8,6 @@ function ghApi(args) {
     stdio: ['ignore', 'pipe', 'pipe'],
     timeout: 30_000,
   }).trim();
-}
-
-function countPullRequests(login, state, filters) {
-  const query = ['is:pr', 'author:' + login, 'is:' + state, ...filters].join(' ');
-  const response = JSON.parse(ghApi([
-    'search/issues', '--method', 'GET',
-    '-f', 'q=' + query,
-    '-F', 'per_page=1',
-  ]));
-
-  if (response.incomplete_results || !Number.isSafeInteger(response.total_count)) {
-    throw new Error('GitHub did not return a complete count for ' + state + ' pull requests.');
-  }
-  return response.total_count;
 }
 
 function main() {
@@ -41,25 +28,13 @@ function main() {
     throw new Error('Use --repo OWNER/REPO.');
   }
 
-  const filters = [];
-  if (values.repo) filters.push('repo:' + values.repo);
-  if (values.public) filters.push('is:public');
-
-  const login = ghApi(['user', '--jq', '.login']);
-  const open = countPullRequests(login, 'open', filters);
-  const merged = countPullRequests(login, 'merged', filters);
-
+  const activity = loadActivity(ghApi, { repo: values.repo, publicOnly: values.public });
   if (values.json) {
-    console.log(JSON.stringify({
-      login,
-      repository: values.repo ?? null,
-      visibility: values.public ? 'public' : 'all',
-      open,
-      merged,
-    }));
+    console.log(JSON.stringify(activity));
     return;
   }
 
+  const { login, open, merged } = activity;
   const scope = values.repo || 'GitHub';
   console.log(login + ' on ' + scope + (values.public ? ' (public)' : ''));
   console.log('Open pull requests: ' + open);

@@ -1,5 +1,7 @@
 # GitHub pull request activity
 
+[![Checks](https://github.com/janheinvanasseldonk/demo-repo/actions/workflows/checks.yml/badge.svg)](https://github.com/janheinvanasseldonk/demo-repo/actions/workflows/checks.yml)
+
 See how many open and merged pull requests you have on GitHub from the terminal.
 
 Install Node.js 22 or newer and the [GitHub CLI](https://cli.github.com/), then run:
@@ -23,3 +25,5 @@ Use `--json` when another script needs to read the result. It prints one object 
 ```sh
 node pr-activity.mjs --public --json
 ```
+
+Run the tests locally with `node --test`. They use fixture responses and do not require a GitHub login.
