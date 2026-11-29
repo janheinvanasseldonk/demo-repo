@@ -10,3 +10,10 @@ node pr-activity.mjs
 ```
 
 If the CLI is signed out, run `gh auth login` first. Counts come from GitHub Search and include repositories your authenticated account can access. GitHub tracks achievement eligibility separately.
+
+Use `--public` to count only activity in public repositories, or `--repo OWNER/REPO` to check a single repository. The flags can be combined.
+
+```sh
+node pr-activity.mjs --repo OWNER/REPO
+node pr-activity.mjs --public
+```
