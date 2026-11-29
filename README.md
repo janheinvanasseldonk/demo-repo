@@ -31,3 +31,12 @@ node pr-activity.mjs --public --json
 Use `--list` to show links to up to five matching pull requests per state, sorted by when GitHub last updated them. With JSON output, the links are included under `matches.open` and `matches.merged`.
 
 Run the tests locally with `node --test`. They use fixture responses and do not require a GitHub login.
+
+## Download and verify
+
+GitHub Releases provides a tar archive of the CLI. Verify the downloaded archive before extracting it:
+
+    gh attestation verify pr-activity.tar --repo janheinvanasseldonk/demo-repo
+    tar -xf pr-activity.tar
+    cd pr-activity
+    node pr-activity.mjs --help
