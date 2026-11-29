@@ -17,3 +17,9 @@ Use `--public` to count only activity in public repositories, or `--repo OWNER/R
 node pr-activity.mjs --repo OWNER/REPO
 node pr-activity.mjs --public
 ```
+
+Use `--json` when another script needs to read the result. It prints one object with `login`, `repository`, `visibility`, `open`, and `merged`. The repository is `null` for account-wide counts.
+
+```sh
+node pr-activity.mjs --public --json
+```
