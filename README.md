@@ -1,3 +1,12 @@
-# Demo
+# GitHub pull request activity
 
-Just a description.
+See how many open and merged pull requests you have on GitHub from the terminal.
+
+Install Node.js 22 or newer and the [GitHub CLI](https://cli.github.com/), then run:
+
+```sh
+gh auth status
+node pr-activity.mjs
+```
+
+If the CLI is signed out, run `gh auth login` first. Counts come from GitHub Search and include repositories your authenticated account can access. GitHub tracks achievement eligibility separately.
