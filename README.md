@@ -28,4 +28,6 @@ Use `--json` when another script needs to read the result. It prints one object 
 node pr-activity.mjs --public --json
 ```
 
+Use `--list` to show links to up to five matching pull requests per state, sorted by when GitHub last updated them. With JSON output, the links are included under `matches.open` and `matches.merged`.
+
 Run the tests locally with `node --test`. They use fixture responses and do not require a GitHub login.
